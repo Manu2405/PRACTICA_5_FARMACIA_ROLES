@@ -1,0 +1,207 @@
+﻿@model IEnumerable<PRACTICA_5_WEB_3.Models.Medicamento>
+
+@{
+    ViewData["Title"] = "Medicamentos";
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-info text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-pills me-2"></i>Gestión de Medicamentos
+                </h5>
+                @if (User.IsInRole("Admin") || User.IsInRole("Farmaceutico"))
+                {
+                    <a asp-action="Create" class="btn btn-light btn-sm">
+                        <i class="fas fa-plus-circle"></i> Nuevo Medicamento
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Filtros -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Buscar por nombre</label>
+                            <input type="text" name="searchString" class="form-control" value="@ViewBag.SearchString" placeholder="Nombre del medicamento..." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Categoría</label>
+                            <select name="categoriaId" class="form-select" asp-items="ViewBag.CategoriaId">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Estante</label>
+                            <select name="estanteId" class="form-select" asp-items="ViewBag.EstanteId">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Alertas de inventario -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-skull-crosswalk"></i> Vencidos: @Model.Count(m => m.EstadoVencimiento == "Vencido")
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-hourglass-half"></i> Por vencer (30d): @Model.Count(m => m.EstadoVencimiento == "Por Vencer (30 días)")
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="alert alert-info">
+                        <i class="fas fa-exclamation-triangle"></i> Bajo stock: @Model.Count(m => m.Stock <= 10)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de medicamentos -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered" id="dataTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Estante</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="table-@item.ColorEstado">
+                                <td>
+                                    <strong>@item.Nombre</strong>
+                                    @if (!string.IsNullOrEmpty(item.Descripcion))
+                                    {
+                                        <br />
+                                        <small class="text-muted">@item.Descripcion</small>
+                                    }
+                                </td>
+                                <td>@item.Categoria?.Nombre</td>
+                                <td>@item.Estante?.Nombre</td>
+                                <td class="text-end">@item.Precio.ToString("0.##") Bs.</td>
+                                <td class="text-center">
+                                    @if (item.Stock <= 0)
+                                    {
+                                        <span class="badge bg-danger">Sin Stock</span>
+                                    }
+                                    else if (item.Stock <= 10)
+                                    {
+                                        <span class="badge bg-warning">@item.Stock uds</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@item.Stock uds</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.EstadoVencimiento == "Vencido")
+                                    {
+                                        <span class="badge bg-danger">Vencido</span>
+                                    }
+                                    else if (item.EstadoVencimiento == "Por Vencer (30 días)")
+                                    {
+                                        <span class="badge bg-warning">@item.DiasParaVencer días</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@item.DiasParaVencer días</span>
+                                    }
+                                    <br />
+                                    <small>@item.FechaVencimiento.ToShortDateString()</small>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Estado)
+                                    {
+                                        <span class="badge bg-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Farmaceutico"))
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    }
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#dataTable').DataTable({
+                language: {
+                    "sProcessing": "Procesando...",
+                    "sLengthMenu": "Mostrar _MENU_ registros",
+                    "sZeroRecords": "No se encontraron resultados",
+                    "sEmptyTable": "Ningún dato disponible en esta tabla",
+                    "sInfo": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "sInfoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "sInfoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "sSearch": "Buscar:",
+                    "oPaginate": {
+                        "sFirst": "Primero",
+                        "sLast": "Último",
+                        "sNext": "Siguiente",
+                        "sPrevious": "Anterior"
+                    }
+                },
+                order: [[4, 'asc']]
+            });
+        });
+    </script>
+}

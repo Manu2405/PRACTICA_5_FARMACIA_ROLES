@@ -1,0 +1,23 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-ban fa-4x text-danger mb-3"></i>
+                    <h5>No tienes permisos para acceder a esta página.</h5>
+                    <p>Contacta al administrador si crees que esto es un error.</p>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-primary">
+                        Volver al Inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

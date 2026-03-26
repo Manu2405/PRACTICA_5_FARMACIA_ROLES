@@ -1,0 +1,318 @@
+﻿@model PRACTICA_5_WEB_3.Models.ViewModels.MedicamentoViewModel
+
+@{
+    ViewData["Title"] = "Nuevo Medicamento";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Registrar Nuevo Medicamento
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" id="createForm">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Nombre" class="form-label fw-bold">Nombre del Medicamento *</label>
+                                <input asp-for="Nombre" class="form-control" placeholder="Ej: Paracetamol 500mg" />
+                                <span asp-validation-for="Nombre" class="text-danger"></span>
+                                <div class="form-text">El nombre es obligatorio y debe tener entre 3 y 100 caracteres.</div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label asp-for="Precio" class="form-label fw-bold">Precio (Bs.) *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Bs.</span>
+                                    <input asp-for="Precio" class="form-control" placeholder="0.00" step="0.01" />
+                                </div>
+                                <span asp-validation-for="Precio" class="text-danger"></span>
+                                <div class="form-text">Ingrese un precio válido mayor a 0 Bs. (múltiplo de 0.01).</div>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label asp-for="Stock" class="form-label fw-bold">Stock *</label>
+                                <input asp-for="Stock" class="form-control" placeholder="0" />
+                                <span asp-validation-for="Stock" class="text-danger"></span>
+                                <div class="form-text">Cantidad disponible en inventario (número entero).</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="CategoriaId" class="form-label fw-bold">Categoría *</label>
+                                <select asp-for="CategoriaId" class="form-select" asp-items="Model.Categorias">
+                                    <option value="">-- Seleccione una categoría --</option>
+                                </select>
+                                <span asp-validation-for="CategoriaId" class="text-danger"></span>
+                                <div class="form-text">Seleccione la categoría del medicamento.</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="EstanteId" class="form-label fw-bold">Estante *</label>
+                                <select asp-for="EstanteId" class="form-select" asp-items="Model.Estantes">
+                                    <option value="">-- Seleccione un estante --</option>
+                                </select>
+                                <span asp-validation-for="EstanteId" class="text-danger"></span>
+                                <div class="form-text">Seleccione la ubicación del medicamento.</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FechaVencimiento" class="form-label fw-bold">Fecha de Vencimiento *</label>
+                                <input asp-for="FechaVencimiento" class="form-control" type="date" />
+                                <span asp-validation-for="FechaVencimiento" class="text-danger"></span>
+                                <div class="form-text">Fecha en que el medicamento expira.</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Estado" class="form-label fw-bold">Estado</label>
+                                <select asp-for="Estado" class="form-select">
+                                    <option value="true">Activo</option>
+                                    <option value="false">Inactivo</option>
+                                </select>
+                                <div class="form-text">Los medicamentos inactivos no se mostrarán en el inventario.</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descripcion" class="form-label fw-bold">Descripción</label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Descripción del medicamento (opcional)"></textarea>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                            <div class="form-text">Máximo 500 caracteres (campo opcional).</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-info" id="btnGuardar">
+                                <i class="fas fa-save me-1"></i> Guardar Medicamento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para errores de validación -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="errorModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Errores de Validación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="errorMessagesList">
+                    <ul id="errorList" class="mb-0"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    
+    <script>
+        $(document).ready(function() {
+            let isSubmitting = false;
+            
+            // Remover cualquier atributo required del campo descripción
+            $('#Descripcion').removeAttr('required');
+            
+            // Función para resetear el botón
+            function resetButton() {
+                isSubmitting = false;
+                var btn = $('#btnGuardar');
+                btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i> Guardar Medicamento');
+            }
+            
+            // Función para mostrar modal con errores
+            function showErrorModal(errors) {
+                var errorList = $('#errorList');
+                errorList.empty();
+                errors.forEach(function(error) {
+                    errorList.append('<li class="text-danger">' + error + '</li>');
+                });
+                $('#errorModal').modal('show');
+            }
+            
+            // Validación en tiempo real para precio
+            $('#Precio').on('input', function() {
+                var value = $(this).val();
+                if (value && !/^\d*\.?\d{0,2}$/.test(value)) {
+                    $(this).val(value.slice(0, -1));
+                }
+            });
+            
+            // Validación en tiempo real para stock (solo números)
+            $('#Stock').on('input', function() {
+                var value = $(this).val();
+                if (value && !/^\d*$/.test(value)) {
+                    $(this).val(value.replace(/[^\d]/g, ''));
+                }
+            });
+            
+            $('#createForm').on('submit', function(e) {
+                // Si ya se está enviando, prevenir doble envío
+                if (isSubmitting) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Limpiar mensajes de error anteriores
+                $('.validation-error').remove();
+                
+                var isValid = true;
+                var errorMessages = [];
+                
+                // Validar nombre
+                var nombre = $('#Nombre').val().trim();
+                if (!nombre) {
+                    errorMessages.push('• El nombre del medicamento es obligatorio');
+                    isValid = false;
+                } else if (nombre.length < 3) {
+                    errorMessages.push('• El nombre debe tener al menos 3 caracteres');
+                    isValid = false;
+                } else if (nombre.length > 100) {
+                    errorMessages.push('• El nombre no puede exceder los 100 caracteres');
+                    isValid = false;
+                }
+                
+                // Validar precio
+                var precio = $('#Precio').val().trim();
+                if (!precio) {
+                    errorMessages.push('• El precio es obligatorio');
+                    isValid = false;
+                } else {
+                    var precioNum = parseFloat(precio);
+                    if (isNaN(precioNum)) {
+                        errorMessages.push('• El precio debe ser un número válido');
+                        isValid = false;
+                    } else if (precioNum <= 0) {
+                        errorMessages.push('• El precio debe ser mayor a 0 Bs.');
+                        isValid = false;
+                    } else if (precioNum > 999999.99) {
+                        errorMessages.push('• El precio no puede ser mayor a 999,999.99 Bs.');
+                        isValid = false;
+                    } else {
+                        // Validar que sea múltiplo de 0.01
+                        var precioRedondeado = Math.round(precioNum * 100) / 100;
+                        if (Math.abs(precioNum - precioRedondeado) > 0.0001) {
+                            errorMessages.push('• El precio debe ser un múltiplo de 0.01 Bs. (ejemplo: 10.50)');
+                            isValid = false;
+                        }
+                    }
+                }
+                
+                // Validar stock
+                var stock = $('#Stock').val().trim();
+                if (stock === '') {
+                    errorMessages.push('• El stock es obligatorio');
+                    isValid = false;
+                } else {
+                    var stockNum = parseInt(stock);
+                    if (isNaN(stockNum)) {
+                        errorMessages.push('• El stock debe ser un número entero válido');
+                        isValid = false;
+                    } else if (stockNum < 0) {
+                        errorMessages.push('• El stock no puede ser negativo');
+                        isValid = false;
+                    }
+                }
+                
+                // Validar categoría
+                var categoriaId = $('#CategoriaId').val();
+                if (!categoriaId || categoriaId === '') {
+                    errorMessages.push('• Debe seleccionar una categoría');
+                    isValid = false;
+                }
+                
+                // Validar estante
+                var estanteId = $('#EstanteId').val();
+                if (!estanteId || estanteId === '') {
+                    errorMessages.push('• Debe seleccionar un estante');
+                    isValid = false;
+                }
+                
+                // Validar fecha de vencimiento
+                var fechaVencimiento = $('#FechaVencimiento').val();
+                if (!fechaVencimiento) {
+                    errorMessages.push('• La fecha de vencimiento es obligatoria');
+                    isValid = false;
+                } else {
+                    var selectedDate = new Date(fechaVencimiento);
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    if (selectedDate < today) {
+                        errorMessages.push('• La fecha de vencimiento no puede ser anterior a la fecha actual');
+                        isValid = false;
+                    }
+                }
+                
+                // Validar descripción (solo longitud, no es obligatoria)
+                var descripcion = $('#Descripcion').val().trim();
+                if (descripcion && descripcion.length > 500) {
+                    errorMessages.push('• La descripción no puede exceder los 500 caracteres');
+                    isValid = false;
+                }
+                
+                // Si hay errores, mostrar modal y prevenir envío
+                if (!isValid) {
+                    showErrorModal(errorMessages);
+                    e.preventDefault();
+                    resetButton();
+                    return false;
+                }
+                
+                // Si todo está válido, deshabilitar botón y enviar
+                isSubmitting = true;
+                var btn = $('#btnGuardar');
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Guardando...');
+                return true;
+            });
+            
+            // Si hay errores del servidor (validación del lado del servidor), resetear el botón
+            @if (!ViewData.ModelState.IsValid)
+            {
+                    <text>
+                        resetButton();
+                    </text>
+            }
+        });
+    </script>
+}

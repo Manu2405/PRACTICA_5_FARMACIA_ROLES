@@ -1,8 +1,600 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio - Sistema de Farmacia";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Estilos adicionales -->
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 80px 0;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 50px;
+    }
+
+    .stat-card {
+        transition: transform 0.3s ease;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+    .feature-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-bottom: 25px;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 35px;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+    }
+
+    .bg-gradient-danger {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .welcome-banner {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 40px;
+    }
+
+    .btn-custom {
+        border-radius: 25px;
+        padding: 10px 30px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+    .alert-modern {
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+    }
+
+    .product-card {
+        border: none;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+    .product-price {
+        font-size: 24px;
+        font-weight: bold;
+        color: #28a745;
+    }
+
+    .product-stock {
+        font-size: 14px;
+    }
+
+    .badge-stock {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+
+    .search-box {
+        border-radius: 25px;
+        padding: 10px 20px;
+        border: 2px solid #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+        .search-box:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section text-center">
+    <div class="container">
+        <i class="fas fa-hospital-user fa-4x mb-3"></i>
+        <h1 class="display-4 fw-bold mb-3">FarmaCare</h1>
+        <p class="lead mb-4">Sistema Integral de Gestión Farmacéutica</p>
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <div class="mt-4">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-custom me-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+                </a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-custom">
+                    <i class="fas fa-user-plus me-2"></i>Registrarse
+                </a>
+            </div>
+        }
+    </div>
 </div>
+
+<div class="container">
+    @if (User.Identity.IsAuthenticated)
+    {
+        <!-- Banner de bienvenida para usuarios autenticados -->
+        <div class="welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3 class="mb-2">
+                        <i class="fas fa-user-circle text-primary me-2"></i>
+                        ¡Bienvenido, @User.Identity.Name!
+                    </h3>
+                    <p class="mb-0 text-muted">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span class="badge bg-danger me-2">Administrador</span>
+                            <span>Tienes acceso total al sistema</span>
+                        }
+                        else if (User.IsInRole("Farmaceutico"))
+                        {
+                            <span class="badge bg-info me-2">Farmacéutico</span>
+                            <span>Puedes gestionar medicamentos e inventario</span>
+                        }
+                        else if (User.IsInRole("Cajero"))
+                        {
+                            <span class="badge bg-warning me-2">Cajero</span>
+                            <span>Puedes gestionar ventas</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary me-2">Cliente</span>
+                            <span>Explora nuestros productos disponibles</span>
+                        }
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog"></i> Acciones Rápidas
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Para Clientes: Mostrar productos disponibles -->
+        @if (User.IsInRole("Cliente"))
+        {
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h3 class="mb-4">
+                        <i class="fas fa-store text-primary me-2"></i>
+                        Productos Disponibles
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Barra de búsqueda -->
+            <div class="row mb-4">
+                <div class="col-md-8 mx-auto">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" class="form-control search-box" placeholder="Buscar medicamentos por nombre..." />
+                        <button class="btn btn-primary" type="button" id="btnBuscar">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de medicamentos -->
+            <div class="row" id="productosContainer">
+                <div class="col-12 text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Dashboard de estadísticas rápidas solo para Admin y Farmaceutico -->
+        @if (User.IsInRole("Admin") || User.IsInRole("Farmaceutico"))
+        {
+            <div class="row mb-5">
+                <div class="col-12">
+                    <h3 class="mb-4">
+                        <i class="fas fa-chart-line text-primary me-2"></i>
+                        Resumen del Sistema
+                    </h3>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-gradient-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-2 opacity-75">Total Medicamentos</h6>
+                                    <h2 class="mb-0" id="totalMedicamentos">-</h2>
+                                </div>
+                                <i class="fas fa-pills fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-gradient-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-2 opacity-75">Categorías</h6>
+                                    <h2 class="mb-0" id="totalCategorias">-</h2>
+                                </div>
+                                <i class="fas fa-tags fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-gradient-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-2 opacity-75">Estantes</h6>
+                                    <h2 class="mb-0" id="totalEstantes">-</h2>
+                                </div>
+                                <i class="fas fa-archive fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-gradient-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-2 opacity-75">Stock Bajo</h6>
+                                    <h2 class="mb-0" id="stockBajo">-</h2>
+                                </div>
+                                <i class="fas fa-exclamation-triangle fa-3x opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Módulos del Sistema (solo para Admin y Farmaceutico) -->
+        @if (User.IsInRole("Admin") || User.IsInRole("Farmaceutico"))
+        {
+            <div class="row mb-5">
+                <div class="col-12">
+                    <h3 class="mb-4">
+                        <i class="fas fa-cubes text-primary me-2"></i>
+                        Módulos del Sistema
+                    </h3>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card feature-card" onclick="location.href='@Url.Action("Index", "Medicamentos")'">
+                        <div class="card-body text-center">
+                            <div class="feature-icon bg-gradient-primary text-white">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <h5 class="card-title">Medicamentos</h5>
+                            <p class="card-text text-muted">Gestión completa de medicamentos, stock, precios y vencimientos.</p>
+                            <span class="badge bg-primary">Gestionar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card feature-card" onclick="location.href='@Url.Action("Index", "Categorias")'">
+                        <div class="card-body text-center">
+                            <div class="feature-icon bg-gradient-success text-white">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <h5 class="card-title">Categorías</h5>
+                            <p class="card-text text-muted">Clasifica tus medicamentos por categorías.</p>
+                            <span class="badge bg-success">Gestionar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card feature-card" onclick="location.href='@Url.Action("Index", "Estantes")'">
+                        <div class="card-body text-center">
+                            <div class="feature-icon bg-gradient-info text-white">
+                                <i class="fas fa-archive"></i>
+                            </div>
+                            <h5 class="card-title">Estantes</h5>
+                            <p class="card-text text-muted">Organiza tus medicamentos por ubicación física.</p>
+                            <span class="badge bg-info">Gestionar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="row mb-5">
+                <div class="col-md-4">
+                    <div class="card feature-card" onclick="location.href='@Url.Action("Index", "Dashboard")'">
+                        <div class="card-body text-center">
+                            <div class="feature-icon bg-gradient-warning text-white">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h5 class="card-title">Dashboard</h5>
+                            <p class="card-text text-muted">Análisis y estadísticas del sistema.</p>
+                            <span class="badge bg-warning text-dark">Ver Reportes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card feature-card" onclick="location.href='@Url.Action("Index", "Reports")'">
+                        <div class="card-body text-center">
+                            <div class="feature-icon bg-gradient-danger text-white">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h5 class="card-title">Reportes</h5>
+                            <p class="card-text text-muted">Genera reportes de inventario y vencimientos.</p>
+                            <span class="badge bg-danger">Exportar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Información de contacto y horarios (para todos los usuarios autenticados) -->
+        <div class="row mt-4">
+            <div class="col-md-6 mb-3">
+                <div class="alert alert-modern alert-info">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <i class="fas fa-clock fa-3x"></i>
+                        </div>
+                        <div>
+                            <h5 class="alert-heading">Horario de Atención</h5>
+                            <p class="mb-0">
+                                Lunes a Viernes: 8:00 AM - 8:00 PM<br>
+                                Sábados: 9:00 AM - 6:00 PM<br>
+                                Domingos: 9:00 AM - 2:00 PM
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="alert alert-modern alert-success">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <i class="fas fa-phone-alt fa-3x"></i>
+                        </div>
+                        <div>
+                            <h5 class="alert-heading">Contacto</h5>
+                            <p class="mb-0">
+                                Teléfono: (591) 2-1234567<br>
+                                Email: soporte@farmacare.com<br>
+                                Emergencias: 0800-123456
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Sección para usuarios no autenticados -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-shield-alt fa-4x text-primary mb-3"></i>
+                        <h4>Seguridad Garantizada</h4>
+                        <p class="text-muted">Tu información está protegida con los más altos estándares de seguridad.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-4x text-success mb-3"></i>
+                        <h4>Gestión Inteligente</h4>
+                        <p class="text-muted">Controla tu inventario, stock y vencimientos de manera eficiente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-4x text-warning mb-3"></i>
+                        <h4>Alertas en Tiempo Real</h4>
+                        <p class="text-muted">Recibe notificaciones de productos por vencer y bajo stock.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-bar fa-4x text-info mb-3"></i>
+                        <h4>Reportes Avanzados</h4>
+                        <p class="text-muted">Toma decisiones basadas en datos con nuestros reportes personalizados.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="text-center mt-5 mb-5">
+            <h3>¿Listo para optimizar tu farmacia?</h3>
+            <p class="text-muted">Únete a cientos de farmacias que ya confían en nosotros</p>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-user-plus me-2"></i>Regístrate Ahora
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @if (User.Identity.IsAuthenticated && User.IsInRole("Cliente"))
+    {
+        <script>
+            // Función para cargar productos disponibles
+            function cargarProductos(searchTerm = '') {
+                $.ajax({
+                    url: '@Url.Action("GetProductosDisponibles", "Home")',
+                    type: 'GET',
+                    data: { searchTerm: searchTerm },
+                    success: function(data) {
+                        var container = $('#productosContainer');
+                        container.empty();
+                        
+                        if (data.length === 0) {
+                            container.html(`
+                                <div class="col-12 text-center">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                        <h5>No hay productos disponibles</h5>
+                                        <p class="mb-0">No se encontraron medicamentos con los criterios de búsqueda.</p>
+                                    </div>
+                                </div>
+                            `);
+                            return;
+                        }
+                        
+                        for (var i = 0; i < data.length; i++) {
+                            var item = data[i];
+                            var stockClass = item.stock <= 0 ? 'bg-danger' : (item.stock <= 10 ? 'bg-warning' : 'bg-success');
+                            var stockText = item.stock <= 0 ? 'Agotado' : (item.stock <= 10 ? 'Pocas unidades' : 'En stock');
+                            
+                            var card = `
+                                <div class="col-md-4 mb-4">
+                                    <div class="card product-card h-100">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-capsules fa-3x text-primary mb-3"></i>
+                                            <h5 class="card-title">${item.nombre}</h5>
+                                            <p class="card-text text-muted">${item.descripcion || 'Sin descripción'}</p>
+                                            <div class="product-price mb-2">${item.precio.toFixed(2)} Bs.</div>
+                                            <div class="product-stock">
+                                                <span class="badge ${stockClass} badge-stock">${stockText} (${item.stock} uds)</span>
+                                            </div>
+                                            ${item.categoria ? `<small class="text-muted d-block mt-2"><i class="fas fa-tag"></i> ${item.categoria}</small>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            container.append(card);
+                        }
+                    },
+                    error: function() {
+                        $('#productosContainer').html(`
+                            <div class="col-12 text-center">
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                    <h5>Error al cargar productos</h5>
+                                    <p class="mb-0">No se pudieron cargar los medicamentos. Intente nuevamente.</p>
+                                </div>
+                            </div>
+                        `);
+                    }
+                });
+            }
+            
+            $(document).ready(function() {
+                // Cargar productos al inicio
+                cargarProductos('');
+                
+                // Buscar al hacer clic en el botón
+                $('#btnBuscar').on('click', function() {
+                    var searchTerm = $('#searchInput').val().trim();
+                    cargarProductos(searchTerm);
+                });
+                
+                // Buscar al presionar Enter
+                $('#searchInput').on('keypress', function(e) {
+                    if (e.which === 13) {
+                        var searchTerm = $(this).val().trim();
+                        cargarProductos(searchTerm);
+                    }
+                });
+            });
+        </script>
+    }
+    
+    @if (User.Identity.IsAuthenticated && (User.IsInRole("Admin") || User.IsInRole("Farmaceutico")))
+    {
+        <script>
+            // Cargar estadísticas vía AJAX
+            $(document).ready(function() {
+                $.ajax({
+                    url: '@Url.Action("GetStats", "Home")',
+                    type: 'GET',
+                    success: function(data) {
+                        $('#totalMedicamentos').text(data.totalMedicamentos);
+                        $('#totalCategorias').text(data.totalCategorias);
+                        $('#totalEstantes').text(data.totalEstantes);
+                        $('#stockBajo').text(data.stockBajo);
+                    },
+                    error: function() {
+                        console.log('Error al cargar estadísticas');
+                        $('#totalMedicamentos').text('0');
+                        $('#totalCategorias').text('0');
+                        $('#totalEstantes').text('0');
+                        $('#stockBajo').text('0');
+                    }
+                });
+            });
+        </script>
+    }
+}

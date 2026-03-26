@@ -1,0 +1,270 @@
+﻿@model PRACTICA_5_WEB_3.Models.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-chart-line"></i> Panel de Control
+        </h1>
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print"></i> Imprimir Reporte
+        </button>
+    </div>
+
+    <!-- Tarjetas de estadísticas -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Medicamentos
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalMedicamentos</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-pills fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Medicamentos Vencidos
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.MedicamentosVencidos</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-skull-crosswalk fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Por Vencer (30 días)
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.MedicamentosPorVencer30</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hourglass-half fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Bajo Stock
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ProductosBajoStock</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos -->
+    <div class="row">
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Estado de Vencimiento</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="vencimientoChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Distribución por Categorías</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoriasChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablas de alertas -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">Medicamentos Vencidos</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.MedicamentosVencidosList.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Nombre</th><th>Vencimiento</th><th>Stock</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.MedicamentosVencidosList.Take(5))
+                                    {
+                                        <tr class="table-danger">
+                                            <td>@item.Nombre</td>
+                                            <td>@item.FechaVencimiento.ToShortDateString()</td>
+                                            <td>@item.Stock</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">No hay medicamentos vencidos</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-warning text-dark">
+                    <h6 class="m-0 font-weight-bold">Medicamentos con Bajo Stock</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.MedicamentosBajoStockList.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr><th>Nombre</th><th>Stock</th><th>Acción</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.MedicamentosBajoStockList.Take(5))
+                                    {
+                                        <tr class="table-warning">
+                                            <td>@item.Nombre</td>
+                                            <td><span class="badge bg-danger">@item.Stock uds</span></td>
+                                            <td>
+                                                <a asp-controller="Medicamentos" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-edit"></i> Reabastecer
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">No hay productos con bajo stock</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">Medicamentos por Vencer (Próximos 30 días)</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.MedicamentosPorVencerList.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Vencimiento</th>
+                                        <th>Días Restantes</th>
+                                        <th>Stock</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.MedicamentosPorVencerList)
+                                    {
+                                        <tr class="table-warning">
+                                            <td>@item.Nombre</td>
+                                            <td>@item.FechaVencimiento.ToShortDateString()</td>
+                                            <td>
+                                                <span class="badge bg-warning">@item.DiasParaVencer días</span>
+                                            </td>
+                                            <td>@item.Stock</td>
+                                            <td>
+                                                <a asp-controller="Medicamentos" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> Ver
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">No hay medicamentos por vencer</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Gráfico de vencimiento
+        const vencCtx = document.getElementById('vencimientoChart').getContext('2d');
+        new Chart(vencCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Vencidos', 'Por Vencer 30d', 'Por Vencer 60d', 'Por Vencer 90d', 'Vigentes'],
+                datasets: [{
+                    data: [@Model.MedicamentosVencidos, @Model.MedicamentosPorVencer30, @Model.MedicamentosPorVencer60, @Model.MedicamentosPorVencer90,
+                           @(Model.TotalMedicamentos - Model.MedicamentosVencidos - Model.MedicamentosPorVencer30 - Model.MedicamentosPorVencer60 - Model.MedicamentosPorVencer90)],
+                    backgroundColor: ['#dc3545', '#ffc107', '#17a2b8', '#28a745', '#6c757d']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Gráfico de categorías (necesitas pasar los datos desde el controlador)
+        // Puedes agregar más datos en el DashboardViewModel
+    </script>
+}

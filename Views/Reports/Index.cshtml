@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-bar me-2"></i>Generar Reportes
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-skull-crosswalk fa-3x mb-2"></i>
+                            <h5>Medicamentos Vencidos</h5>
+                            <a asp-action="Vencidos" class="btn btn-light btn-sm">Generar Reporte</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <i class="fas fa-hourglass-half fa-3x mb-2"></i>
+                            <h5>Por Vencer (30 días)</h5>
+                            <a asp-action="PorVencer" class="btn btn-light btn-sm">Generar Reporte</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-clipboard-list fa-3x mb-2"></i>
+                            <h5>Inventario Completo</h5>
+                            <a asp-action="InventarioCompleto" class="btn btn-light btn-sm">Generar Reporte</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <i class="fas fa-exclamation-triangle fa-3x mb-2"></i>
+                            <h5>Bajo Stock</h5>
+                            <a asp-action="BajoStock" class="btn btn-light btn-sm">Generar Reporte</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
